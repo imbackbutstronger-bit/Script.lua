@@ -1,0 +1,119 @@
+-- FIXED: Corrected Raw Library URL
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- Services
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local TeleportService = game:GetService("TeleportService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local Window = Rayfield:CreateWindow({
+   Name = "Medal",
+   LoadingTitle = "Loading Medal",
+   LoadingSubtitle = "by Medal",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "Medal_Settings", 
+      FileName = "MedalConfig"
+   },
+   KeySystem = false 
+})
+
+-- TAB 1: HOME
+local MainTab = Window:CreateTab("Home", 4483362458) 
+local InfiniteJumpEnabled = false
+
+local SliderWS = MainTab:CreateSlider({
+   Name = "WalkSpeed Slider",
+   Range = {16, 100},
+   Increment = 1,
+   Suffix = " Speed",
+   CurrentValue = 16,
+   Flag = "SliderWS", 
+   Callback = function(Value)
+      pcall(function() 
+         LocalPlayer.Character.Humanoid.WalkSpeed = Value 
+      end)
+   end,
+})
+
+local SliderJP = MainTab:CreateSlider({
+   Name = "JumpPower Slider",
+   Range = {50, 300},
+   Increment = 1,
+   Suffix = " Power",
+   CurrentValue = 50,
+   Flag = "SliderJP", 
+   Callback = function(Value)
+      pcall(function()
+         local humanoid = LocalPlayer.Character.Humanoid
+         humanoid.UseJumpPower = true
+         humanoid.JumpPower = Value
+      end)
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "Infinite Jump",
+   CurrentValue = false,
+   Flag = "ToggleInfJump",
+   Callback = function(Value) 
+      InfiniteJumpEnabled = Value 
+   end,
+})
+
+-- Inf Jump Logic
+UserInputService.JumpRequest:Connect(function()
+   if InfiniteJumpEnabled then
+      pcall(function() 
+         LocalPlayer.Character.Humanoid:ChangeState("Jumping") 
+      end)
+   end
+end)
+
+MainTab:CreateButton({
+   Name = "Reset All Stats",
+   Callback = function()
+      pcall(function()
+         local humanoid = LocalPlayer.Character.Humanoid
+         humanoid.WalkSpeed = 16
+         humanoid.JumpPower = 50
+         SliderWS:Set(16)
+         SliderJP:Set(50)
+      end)
+   end,
+})
+
+-- TAB 2: EXECUTOR
+local DevTab = Window:CreateTab("Executor", 4483362458) 
+local ScriptToRun = ""
+
+DevTab:CreateInput({
+   Name = "Code Box",
+   PlaceholderText = "Paste script here...",
+   RemoveTextAfterFocusLost = false,
+   Callback = function(Text) 
+      ScriptToRun = Text 
+   end,
+})
+
+DevTab:CreateButton({
+   Name = "Run Code",
+   Callback = function()
+      local success, err = pcall(function() loadstring(ScriptToRun)() end)
+      if not success then
+         warn("Execution Error: " .. err)
+      end
+   end,
+})
+
+-- TAB 3: UTILITY
+local UtilTab = Window:CreateTab("Utility", 4483362458)
+
+UtilTab:CreateButton({
+   Name = "Rejoin Server",
+   Callback = function()
+      TeleportService:Teleport(game.PlaceId, LocalPlayer)
+   end,
+})
